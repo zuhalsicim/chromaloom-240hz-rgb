@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaLoom 240Hz — 64-Zone RGB Bias-Light &amp; Holiday Aurora Second-Screen Halo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #05060b;
+      color: #f2f5ff;
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+    canvas {
+      border-radius: 16px;
+      box-shadow: 0 0 60px rgba(120, 80, 255, 0.25);
+      max-width: 100%;
+    }
+    .bar {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button {
+      background: #131829;
+      color: #7df9ff;
+      border: 1px solid #2b3a63;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button.active, button:hover {
+      background: #7df9ff;
+      color: #050811;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="halo" width="1100" height="620"></canvas>
+  <div class="bar">
+    <button id="m0" class="active" onclick="setMode(0)">1: Cyber Holiday Aurora</button>
+    <button id="m1" onclick="setMode(1)">2: Fireplace Ember Glow</button>
+    <button id="m2" onclick="setMode(2)">3: Synthwave Neon Horizon</button>
+    <button onclick="document.documentElement.requestFullscreen?.()">Fullscreen Spare-Tablet Halo</button>
+  </div>
+  <script>
+    const c = document.getElementById("halo");
+    const ctx = c.getContext("2d");
+    let mode = 0, t = 0;
+    function setMode(m) {
+      mode = m;
+      for (let i = 0; i < 3; i++) document.getElementById("m" + i).classList.toggle("active", i === m);
+    }
+    function colorAt(idx, total, phase) {
+      const u = idx / total;
+      if (mode === 0) {
+        const r = Math.round(127 + 127 * Math.sin(u * 6.28 * 2 + phase));
+        const g = Math.round(127 + 127 * Math.sin(u * 6.28 * 3 - phase * 1.3 + 1.8));
+        const b = Math.round(155 + 100 * Math.cos(u * 6.28 * 2 + phase * 0.9));
+        return [r, g, b];
+      } else if (mode === 1) {
+        const flick = 0.65 + 0.35 * Math.sin(u * 19 + phase * 3.2);
+        return [Math.round(255 * flick), Math.round(95 * flick), Math.round(18 * flick)];
+      }
+      const r = Math.round(180 + 75 * Math.sin(u * 6.28 + phase));
+      const g = Math.round(35 + 35 * Math.cos(u * 12.56 - phase));
+      const b = Math.round(210 + 45 * Math.cos(u * 6.28 + phase * 1.4));
+      return [r, g, b];
+    }
+    function loop() {
+      t += 0.03;
+      const w = c.width, h = c.height;
+      ctx.fillStyle = "#060810";
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw 64 clockwise NeoPixel / Adalight perimeter zones (20 top, 12 right, 20 bottom, 12 left)
+      const coords = [];
+      for (let i = 0; i < 20; i++) coords.push([50 + (i + 0.5) * ((w - 100) / 20), 34]);
+      for (let i = 0; i < 12; i++) coords.push([w - 34, 60 + (i + 0.5) * ((h - 120) / 12)]);
+      for (let i = 0; i < 20; i++) coords.push([w - 50 - (i + 0.5) * ((w - 100) / 20), h - 34]);
+      for (let i = 0; i < 12; i++) coords.push([34, h - 60 - (i + 0.5) * ((h - 120) / 12)]);
+
+      coords.forEach(([x, y], idx) => {
+        const [r, g, b] = colorAt(idx, 64, t);
+        const grad = ctx.createRadialGradient(x, y, 3, x, y, 68);
+        grad.addColorStop(0, `rgba(${r},${g},${b},0.95)`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(x, y, 68, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.strokeStyle = "#263354";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(95, 85, w - 190, h - 170);
+      ctx.fillStyle = "#7df9ff";
+      ctx.font = "bold 20px monospace";
+      ctx.fillText("CHROMALOOM 240Hz // 64-ZONE OPENCL ADALIGHT & USB-HID RGB HALO", 130, 140);
+      ctx.fillStyle = "#b8c7ea";
+      ctx.font = "14px monospace";
+      ctx.fillText("GPU: AMD Radeon RX 6950 XT (gfx1030) • 3840x2160 Edge Integrator • Header: 0x416461003F6A", 130, 174);
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
