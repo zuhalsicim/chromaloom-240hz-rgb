@@ -2,6 +2,9 @@
 
 Built in December 2026 for the **Hackster.io Junk Drawer Competition** (**Light It Up** category).
 
+- **45s Spoken & Hardware Demo Video (YouTube):** https://youtu.be/X9mhc2eWQAw
+- **GitHub Repository (MIT):** https://github.com/zuhalsicim/chromaloom-240hz-rgb
+
 Commercial 4K 240Hz HDMI Ambilight sync boxes cost `$250+`, while most makers already have leftover **WS2812B NeoPixel strips + a dusty Arduino/ESP8266**, an **old spare tablet/second monitor**, and **RGB mechanical keyboards (`Logitech G815` / `Razer`)** sitting on or inside their desk drawer.
 
 **ChromaLoom 240Hz** runs a **64-zone perceptual sRGB-to-linear photon perimeter integrator in OpenCL** on an **AMD Radeon RX 6950 XT (`gfx1030`)** (with automatic vectorized NumPy fallback for any laptop/Raspberry Pi), outputting:
